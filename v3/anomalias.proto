@@ -28,3 +28,4 @@ message Analise {
     int32 talhaoId = 1;
     repeated Anomalia anomalias = 2;
 }
+

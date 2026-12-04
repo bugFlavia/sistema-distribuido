@@ -6,7 +6,7 @@ import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 
 const portaServicoMedias = 3002;
-const servico: string = 'localhost';
+const enderecoServicoMedias: string = 'localhost';
 const mediaDef = loadSync('media.proto')
 const mediaProto = (grpc.loadPackageDefinition)(mediaDef).media as any;
 
@@ -47,7 +47,7 @@ server.addService(mediaProto.MediaService.service, {
 
 });
 
-server.bindAsync(`${servico}:${portaServicoMedias}`, ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`${enderecoServicoMedias}:${portaServicoMedias}`, ServerCredentials.createInsecure(), (err, port) => {
     if (err) {
         console.error('Falha ao subir o servidor:', err.message);
         process.exit(1);

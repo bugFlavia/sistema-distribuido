@@ -4,7 +4,7 @@ import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 
 const portaServicoAnomalias = 3003;
-const servico: string = 'localhost';
+const enderecoServicoAnomalias: string = 'localhost';
 const anomaliasDef = loadSync('anomalias.proto')
 const anomaliasProto = (grpc.loadPackageDefinition)(anomaliasDef).anomalias as any;
 
@@ -44,7 +44,7 @@ server.addService(anomaliasProto.AnomaliasService.service, {
 
 });
 
-server.bindAsync(`${servico}:${portaServicoAnomalias}`, ServerCredentials.createInsecure(), (err, port) => {
+server.bindAsync(`${enderecoServicoAnomalias}:${portaServicoAnomalias}`, ServerCredentials.createInsecure(), (err, port) => {
     if (err) {
         console.error('Falha ao subir o servidor:', err.message);
         process.exit(1);

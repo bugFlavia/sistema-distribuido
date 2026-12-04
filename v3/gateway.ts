@@ -4,24 +4,25 @@ import {Conexao, type Mensagem, type Pedido, type MediaTalhao, receber, enviar} 
 import grpc from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 
-const endereco: string = 'localhost';
-const porta: number = 3001;
-const servico: string = 'localhost';
+const enderecoGateway: string = 'localhost';
+const portaGateway: number = 3001;
+const enderecoServicoMedias: string = 'localhost';
+const enderecoServidorSensores: string = 'localhost';
 const portaServidorSensores: number = 3000;
-const portaServico: number = 3002;
+const portaServicoMedias: number = 3002;
 
 const medias: Mensagem[] = [];
 
 const mediaDef = loadSync('media.proto')
 const mediaProto = (grpc.loadPackageDefinition)(mediaDef).media as any;
 
-const client = new mediaProto.MediaService(servico + ':' + portaServico, (grpc.credentials).createInsecure());
+const client = new mediaProto.MediaService(enderecoServicoMedias + ':' + portaServicoMedias, (grpc.credentials).createInsecure());
 
-const conexaoServivorSensores = new Conexao(servico, portaServidorSensores)
+const conexaoServivorSensores = new Conexao(enderecoServidorSensores, portaServidorSensores)
 conexaoServivorSensores.conectar((mensagem: Mensagem) => {
     if(!('leituras' in mensagem)) return;
     console.log(`Mensagem recebida do servidor de sensores: ${JSON.stringify(mensagem)}`);
-    console.log(`Encaminhando mensagem para o serviço em ${servico}:${portaServico}`);
+    console.log(`Encaminhando mensagem para o serviço em ${enderecoServicoMedias}:${portaServicoMedias}`);
     client.calcularMedia(mensagem, (err: grpc.ServiceError | null, response: MediaTalhao) => {
         if (err) {
             console.error(`Erro ao calcular média: ${err.message}`);
@@ -58,6 +59,6 @@ const server: net.Server = net.createServer((socket: net.Socket) => {
     })
 });
 
-server.listen(porta, endereco, () => {
-    console.log(`Gateway escutando em ${endereco}:${porta}`);
+server.listen(portaGateway, enderecoGateway, () => {
+    console.log(`Gateway escutando em ${enderecoGateway}:${portaGateway}`);
 });

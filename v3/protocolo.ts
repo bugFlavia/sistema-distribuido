@@ -44,6 +44,19 @@ export interface Pedido{
     pedido: string;
 }
 
+export interface Comando {
+    talhaoId: number;
+    sensorId: number;
+    tipo: string;
+    unidade: string;
+    media: number;
+    acao: string;
+}
+
+export interface Confirmacao {
+    sucesso: boolean;
+}
+
 export type Mensagem = Leitura | Lote | MediaSensor | MediaTalhao | Analise | Pedido;
 
 export function enviar(socket: net.Socket, mensagem: Mensagem): void {

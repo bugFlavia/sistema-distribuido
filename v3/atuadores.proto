@@ -1,0 +1,19 @@
+syntax = "proto3";
+package atuadores;
+
+service AtuadoresService{
+    rpc Acionar(Comando) returns (Confirmacao){}
+};
+
+message Comando {
+    int32 talhaoId = 1;
+    int32 sensorId = 2;
+    string tipo = 3;
+    string unidade = 4;
+    double media = 5;
+    string acao = 6;
+}
+
+message Confirmacao {
+    bool sucesso = 1;
+}

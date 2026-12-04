@@ -2,17 +2,17 @@ import {Conexao, type Mensagem, type Pedido} from './protocolo.ts';
 import grpc from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 
-const gateway = 'localhost';
+const enderecoGateway = 'localhost';
 const portaGateway = 3001;
-const servicoAnomalias = 'localhost';
+const enderecoServicoAnomalias = 'localhost';
 const portaServicoAnomalias = 3003;
 
 const anomaliasDef = loadSync('anomalias.proto')
 const anomaliasProto = (grpc.loadPackageDefinition)(anomaliasDef).anomalias as any;
 
-const client = new anomaliasProto.AnomaliasService(servicoAnomalias + ':' + portaServicoAnomalias, (grpc.credentials).createInsecure());
+const client = new anomaliasProto.AnomaliasService(enderecoServicoAnomalias + ':' + portaServicoAnomalias, (grpc.credentials).createInsecure());
 
-const conexao = new Conexao(gateway, portaGateway);
+const conexao = new Conexao(enderecoGateway, portaGateway);
 conexao.conectar((mensagem: Mensagem) => {
     if(!('mediasSensores' in mensagem)) return;
     console.log(`Mensagem recebida do gateway: ${JSON.stringify(mensagem)}`);
