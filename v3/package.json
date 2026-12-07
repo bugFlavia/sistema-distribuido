@@ -11,12 +11,15 @@
   "license": "ISC",
   "type": "module",
   "devDependencies": {
+    "@types/pg": "^8.23.1",
     "typescript": "^7.0.2"
   },
   "dependencies": {
     "@grpc/grpc-js": "^1.14.7",
     "@grpc/proto-loader": "^0.8.1",
     "@kafkats/client": "^0.13.0",
-    "@kafkats/flow": "^0.13.0"
+    "@kafkats/flow": "^0.13.0",
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
   }
 }
