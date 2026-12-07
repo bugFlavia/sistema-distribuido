@@ -3,4 +3,12 @@ const topicos = {
     anomalias: "anomalias",
 }
 
-export {brokers, topicos};
+const banco = {
+    host: 'localhost',
+    port: 5433,
+    user: 'smartfarm',
+    password: 'smartfarm',
+    database: 'smartfarm',
+};
+
+export {brokers, topicos, banco};
