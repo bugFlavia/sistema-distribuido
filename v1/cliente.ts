@@ -1,8 +1,9 @@
 import * as net from 'node:net';
 import type { Buffer } from 'node:buffer';
 import {type MediaTalhao} from './protocolo.ts';
+import { enderecos } from './config.ts';
 
-const gateway = 'localhost';
+const gateway = enderecos.gateway;
 const porta = 3002;
 
 const socket = net.createConnection({ host: gateway, port: porta });

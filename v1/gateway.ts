@@ -1,9 +1,10 @@
 import type { Buffer } from 'node:buffer';
 import * as net from 'node:net';
 import {Conexao, type Mensagem, type MediaSensor, receber} from './protocolo.ts';
+import { escuta, enderecos } from './config.ts';
 
 const porta:number = 3000;
-const servico: string = 'localhost';
+const servico: string = enderecos.servico;
 const portaServico: number = 3001;
 const portaCliente: number = 3002;
 
@@ -28,7 +29,7 @@ const server: net.Server = net.createServer((socket: net.Socket) => {
 
 });
 
-server.listen(porta, () => {
+server.listen(porta, escuta, () => {
     console.log(`Servidor rodando na porta ${porta}`);
 });
 
@@ -37,6 +38,6 @@ const serverCliente: net.Server = net.createServer((socket: net.Socket) => {
     socket.end(JSON.stringify(medias) + '\n');
 });
 
-serverCliente.listen(portaCliente, () => {
+serverCliente.listen(portaCliente, escuta, () => {
     console.log(`Servidor de clientes rodando na porta ${portaCliente}`);
 });

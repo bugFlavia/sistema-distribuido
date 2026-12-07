@@ -1,8 +1,9 @@
 import {Sensor} from './sensor.ts';
 import {Talhao} from './talhao.ts';
 import {Conexao, type Leitura, type Lote} from './protocolo.ts';
+import { enderecos } from './config.ts';
 
-const gateway = 'localhost';
+const gateway = enderecos.gateway;
 const porta = 3000;
 
 const sensores: Sensor[] = [

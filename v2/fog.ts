@@ -1,10 +1,11 @@
 import {Conexao, type Mensagem, type Pedido} from './protocolo.ts';
 import grpc from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { enderecos } from './config.ts';
 
-const enderecoGateway = 'localhost';
+const enderecoGateway = enderecos.gateway;
 const portaGateway = 3001;
-const enderecoServicoAnomalias = 'localhost';
+const enderecoServicoAnomalias = enderecos.anomalias;
 const portaServicoAnomalias = 3003;
 
 const anomaliasDef = loadSync('anomalias.proto')

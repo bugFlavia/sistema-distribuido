@@ -3,11 +3,12 @@ import * as net from 'node:net';
 import {Conexao, type Mensagem, type Pedido, type MediaTalhao, receber, enviar} from './protocolo.ts';
 import grpc from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta, enderecos } from './config.ts';
 
-const enderecoGateway: string = 'localhost';
+const enderecoGateway: string = escuta;
 const portaGateway: number = 3001;
-const enderecoServicoMedias: string = 'localhost';
-const enderecoServidorSensores: string = 'localhost';
+const enderecoServicoMedias: string = enderecos.medias;
+const enderecoServidorSensores: string = enderecos.sensores;
 const portaServidorSensores: number = 3000;
 const portaServicoMedias: number = 3002;
 
