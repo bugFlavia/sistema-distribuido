@@ -2,12 +2,13 @@ import { type Anomalia, type Analise, type MediaTalhao, type Confirmacao, type C
 import grpc, { Server, ServerCredentials, } from '@grpc/grpc-js';
 import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta, enderecos } from './config.ts';
 
 const portaServicoAnomalias = 3003;
-const enderecoServicoAnomalias: string = 'localhost';
+const enderecoServicoAnomalias: string = escuta;
 const anomaliasDef = loadSync('anomalias.proto')
 const portaAtuadores = 3004;
-const enderecoAtuadores: string = 'localhost';
+const enderecoAtuadores: string = enderecos.atuadores;
 const anomaliasProto = (grpc.loadPackageDefinition)(anomaliasDef).anomalias as any;
 
 const atuadoresDef = loadSync('atuadores.proto')
@@ -33,29 +34,29 @@ function detectarAnomalias(mediaTalhao: MediaTalhao): Anomalia[] {
         const limite = limites[mediaSensor.tipo];
         if (!limite) continue;
         if (mediaSensor.media < limite.min || mediaSensor.media > limite.max) {
+            const nivel = mediaSensor.media < limite.min ? 'baixa' : 'alta';
             anomalias.push({
                 sensorId: mediaSensor.sensorId,
                 tipo: mediaSensor.tipo,
                 unidade: mediaSensor.unidade,
-                media: mediaSensor.media
+                media: mediaSensor.media,
+                nivel,
+                acao: nivel === 'baixa' ? acoes[mediaSensor.tipo]!.baixo : acoes[mediaSensor.tipo]!.alto
             });
         }
     }
     return anomalias;
 }
 
-function decidirAcao(anomalia: Anomalia): string | null {
-    const limite = limites[anomalia.tipo];
-    const acao = acoes[anomalia.tipo];
-    return anomalia.media < limite.min ? acao.baixo : anomalia.media > limite.max ? acao.alto : null;
-}
-
 function acionarAtuadores(analise: Analise): void {
     for (const anomalia of analise.anomalias ?? []) {
         const comando: Comando = {
             talhaoId: analise.talhaoId,
-            ...anomalia, 
-            acao: decidirAcao(anomalia) ?? ''
+            sensorId: anomalia.sensorId,
+            tipo: anomalia.tipo,
+            unidade: anomalia.unidade,
+            media: anomalia.media,
+            acao: anomalia.acao
         };
         client.acionar(comando, (err: grpc.ServiceError | null, response: Confirmacao) => {
             if (err) {

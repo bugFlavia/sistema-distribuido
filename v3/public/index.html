@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Smart Farm - Anomalias</title>
+    <style>
+        body {
+            font-family: system-ui, sans-serif;
+            margin: 0;
+            padding: 24px 32px;
+            background: #f4f6f8;
+            color: #1f2933;
+        }
+        h1 {
+            margin: 0 0 4px;
+            font-size: 24px;
+        }
+        .status {
+            margin: 0 0 20px;
+            color: #52606d;
+            font-size: 14px;
+        }
+        .status.erro {
+            color: #b42318;
+            font-weight: bold;
+        }
+        .resumo {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        .cartao {
+            background: #fff;
+            border: 1px solid #d9e2ec;
+            border-radius: 6px;
+            padding: 12px 16px;
+            min-width: 140px;
+        }
+        .cartao span {
+            display: block;
+            font-size: 13px;
+            color: #52606d;
+        }
+        .cartao strong {
+            font-size: 24px;
+        }
+        .filtro {
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: #fff;
+            border: 1px solid #d9e2ec;
+        }
+        th, td {
+            text-align: left;
+            padding: 8px 12px;
+            border-bottom: 1px solid #e4e7eb;
+            font-size: 14px;
+        }
+        th {
+            background: #e4e7eb;
+        }
+        td.numero {
+            text-align: right;
+            font-variant-numeric: tabular-nums;
+        }
+        .nivel {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .nivel.alta {
+            background: #fde2e1;
+            color: #b42318;
+        }
+        .nivel.baixa {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
+        .vazio {
+            text-align: center;
+            color: #52606d;
+            padding: 24px;
+        }
+    </style>
+</head>
+<body>
+    <h1>Smart Farm - Anomalias</h1>
+    <p id="status" class="status">Carregando...</p>
+
+    <div id="resumo" class="resumo"></div>
+
+    <div class="filtro">
+        <label for="talhao">Talhão:</label>
+        <select id="talhao">
+            <option value="">Todos</option>
+        </select>
+    </div>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Recebido em</th>
+                <th>Talhão</th>
+                <th>Sensor</th>
+                <th>Tipo</th>
+                <th class="numero">Média</th>
+                <th>Unidade</th>
+                <th>Nível</th>
+                <th>Ação do atuador</th>
+            </tr>
+        </thead>
+        <tbody id="linhas">
+            <tr><td colspan="8" class="vazio">Carregando...</td></tr>
+        </tbody>
+    </table>
+
+    <script>
+        const INTERVALO_MS = 5000;
+        let anomalias = [];
+
+        const status = document.getElementById('status');
+        const resumo = document.getElementById('resumo');
+        const filtroTalhao = document.getElementById('talhao');
+        const linhas = document.getElementById('linhas');
+
+        function formatarData(texto) {
+            return new Date(texto).toLocaleString('pt-BR');
+        }
+
+        function atualizarFiltro() {
+            const talhoes = [...new Set(anomalias.map(a => a.talhaoId))].sort((a, b) => a - b);
+            const selecionado = filtroTalhao.value;
+            filtroTalhao.innerHTML = '<option value="">Todos</option>';
+            for (const talhao of talhoes) {
+                const opcao = document.createElement('option');
+                opcao.value = talhao;
+                opcao.textContent = `Talhão ${talhao}`;
+                filtroTalhao.appendChild(opcao);
+            }
+            filtroTalhao.value = talhoes.includes(Number(selecionado)) ? selecionado : '';
+        }
+
+        function desenharResumo() {
+            const porTipo = {};
+            for (const a of anomalias) {
+                porTipo[a.tipo] = (porTipo[a.tipo] || 0) + 1;
+            }
+            resumo.innerHTML = '';
+            const altas = anomalias.filter(a => a.nivel === 'alta').length;
+            const baixas = anomalias.filter(a => a.nivel === 'baixa').length;
+            const cartoes = [['Total', anomalias.length], ['Alta', altas], ['Baixa', baixas], ...Object.entries(porTipo)];
+            for (const [nome, quantidade] of cartoes) {
+                const cartao = document.createElement('div');
+                cartao.className = 'cartao';
+                cartao.innerHTML = '<span></span><strong></strong>';
+                cartao.querySelector('span').textContent = nome;
+                cartao.querySelector('strong').textContent = quantidade;
+                resumo.appendChild(cartao);
+            }
+        }
+
+        function desenharTabela() {
+            const talhao = filtroTalhao.value;
+            const visiveis = talhao ? anomalias.filter(a => String(a.talhaoId) === talhao) : anomalias;
+
+            linhas.innerHTML = '';
+            if (visiveis.length === 0) {
+                linhas.innerHTML = '<tr><td colspan="8" class="vazio">Nenhuma anomalia registrada.</td></tr>';
+                return;
+            }
+            for (const a of visiveis) {
+                const tr = document.createElement('tr');
+                const valores = [
+                    formatarData(a.recebidoEm),
+                    a.talhaoId,
+                    a.sensorId,
+                    a.tipo,
+                    Number(a.media).toFixed(2),
+                    a.unidade,
+                ];
+                valores.forEach((valor, i) => {
+                    const td = document.createElement('td');
+                    td.textContent = valor;
+                    if (i === 4) td.className = 'numero';
+                    tr.appendChild(td);
+                });
+
+                const tdNivel = document.createElement('td');
+                if (a.nivel === 'alta' || a.nivel === 'baixa') {
+                    const selo = document.createElement('span');
+                    selo.className = `nivel ${a.nivel}`;
+                    selo.textContent = a.nivel === 'alta' ? 'Alta' : 'Baixa';
+                    tdNivel.appendChild(selo);
+                } else {
+                    tdNivel.textContent = '-';
+                }
+                tr.appendChild(tdNivel);
+
+                const tdAcao = document.createElement('td');
+                tdAcao.textContent = a.acao || '-';
+                tr.appendChild(tdAcao);
+                linhas.appendChild(tr);
+            }
+        }
+
+        async function carregar() {
+            try {
+                const resposta = await fetch('/anomalias');
+                if (!resposta.ok) throw new Error(`HTTP ${resposta.status}`);
+                anomalias = await resposta.json();
+                status.className = 'status';
+                status.textContent = `Últimas ${anomalias.length} anomalias. Atualizado às ${new Date().toLocaleTimeString('pt-BR')} (a cada ${INTERVALO_MS / 1000} s).`;
+                atualizarFiltro();
+                desenharResumo();
+                desenharTabela();
+            } catch (erro) {
+                status.className = 'status erro';
+                status.textContent = `Não foi possível consultar a API (${erro.message}). Tentando de novo em ${INTERVALO_MS / 1000} s.`;
+            }
+        }
+
+        filtroTalhao.addEventListener('change', desenharTabela);
+        carregar();
+        setInterval(carregar, INTERVALO_MS);
+    </script>
+</body>
+</html>

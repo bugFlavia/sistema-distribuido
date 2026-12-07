@@ -2,9 +2,10 @@ import { type Comando, type Confirmacao } from './protocolo.ts';
 import grpc, { Server, ServerCredentials } from '@grpc/grpc-js';
 import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta } from './config.ts';
 
 const portaAtuadores = 3004;
-const enderecoAtuadores: string = 'localhost';
+const enderecoAtuadores: string = escuta;
 const atuadoresDef = loadSync('atuadores.proto')
 const atuadoresProto = (grpc.loadPackageDefinition)(atuadoresDef).atuadores as any;
 

@@ -33,6 +33,8 @@ export interface Anomalia {
     tipo: string;
     unidade: string;
     media: number;
+    nivel: 'alta' | 'baixa';
+    acao: string;
 }
 
 export interface Analise {

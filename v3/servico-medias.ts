@@ -4,9 +4,10 @@ import { type MediaSensor, type MediaTalhao, type Lote } from './protocolo.ts';
 import grpc, { Server, ServerCredentials, } from '@grpc/grpc-js';
 import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta } from './config.ts';
 
 const portaServicoMedias = 3002;
-const enderecoServicoMedias: string = 'localhost';
+const enderecoServicoMedias: string = escuta;
 const mediaDef = loadSync('media.proto')
 const mediaProto = (grpc.loadPackageDefinition)(mediaDef).media as any;
 
