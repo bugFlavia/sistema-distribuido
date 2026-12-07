@@ -5,7 +5,7 @@ import * as net from 'node:net';
 import { Buffer } from 'node:buffer';
 import { escuta } from './config.ts';
 
-const portaServivorSensores: number = 3000;
+const portaServivorSensores: number = 3009;
 const enderecoServidorSensores: string = escuta;
 
 const sensores_talhao_1: Sensor[] = [

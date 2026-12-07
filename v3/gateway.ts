@@ -9,7 +9,7 @@ const enderecoGateway: string = escuta;
 const portaGateway: number = 3001;
 const enderecoServicoMedias: string = enderecos.medias;
 const enderecoServidorSensores: string = enderecos.sensores;
-const portaServidorSensores: number = 3000;
+const portaServidorSensores: number = 3009;
 const portaServicoMedias: number = 3002;
 
 const medias: Mensagem[] = [];
