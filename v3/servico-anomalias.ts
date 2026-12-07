@@ -2,12 +2,13 @@ import { type Anomalia, type Analise, type MediaTalhao, type Confirmacao, type C
 import grpc, { Server, ServerCredentials, } from '@grpc/grpc-js';
 import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta, enderecos } from './config.ts';
 
 const portaServicoAnomalias = 3003;
-const enderecoServicoAnomalias: string = 'localhost';
+const enderecoServicoAnomalias: string = escuta;
 const anomaliasDef = loadSync('anomalias.proto')
 const portaAtuadores = 3004;
-const enderecoAtuadores: string = 'localhost';
+const enderecoAtuadores: string = enderecos.atuadores;
 const anomaliasProto = (grpc.loadPackageDefinition)(anomaliasDef).anomalias as any;
 
 const atuadoresDef = loadSync('atuadores.proto')

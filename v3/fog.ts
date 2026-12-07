@@ -1,13 +1,13 @@
 import {Conexao, type Mensagem, type Pedido} from './protocolo.ts';
-import {brokers, topicos} from './config.ts';
+import {brokers, topicos, enderecos} from './config.ts';
 import {KafkaClient} from '@kafkats/client';
 import {Buffer} from 'node:buffer';
 import grpc from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
 
-const enderecoGateway = 'localhost';
+const enderecoGateway = enderecos.gateway;
 const portaGateway = 3001;
-const enderecoServicoAnomalias = 'localhost';
+const enderecoServicoAnomalias = enderecos.anomalias;
 const portaServicoAnomalias = 3003;
 
 const anomaliasDef = loadSync('anomalias.proto')

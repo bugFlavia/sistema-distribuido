@@ -3,9 +3,10 @@ import {Talhao} from './talhao.ts';
 import {Conexao, enviar, receber, type Leitura, type Lote, type Mensagem} from './protocolo.ts';
 import * as net from 'node:net';
 import { Buffer } from 'node:buffer';
+import { escuta } from './config.ts';
 
 const portaServivorSensores: number = 3000;
-const enderecoServidorSensores: string = 'localhost';
+const enderecoServidorSensores: string = escuta;
 
 const sensores_talhao_1: Sensor[] = [
     new Sensor(1, "Sensor de Umidade", "Umidade", "Percentagem", 30, 90),
