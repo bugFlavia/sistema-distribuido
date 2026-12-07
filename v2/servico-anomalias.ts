@@ -2,9 +2,10 @@ import { type Anomalia, type Analise, type MediaTalhao } from './protocolo.ts';
 import grpc, { Server, ServerCredentials, } from '@grpc/grpc-js';
 import type { ServerUnaryCall, sendUnaryData } from '@grpc/grpc-js';
 import { loadSync } from '@grpc/proto-loader';
+import { escuta } from './config.ts';
 
 const portaServicoAnomalias = 3003;
-const enderecoServicoAnomalias: string = 'localhost';
+const enderecoServicoAnomalias: string = escuta;
 const anomaliasDef = loadSync('anomalias.proto')
 const anomaliasProto = (grpc.loadPackageDefinition)(anomaliasDef).anomalias as any;
 

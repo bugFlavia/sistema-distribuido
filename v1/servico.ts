@@ -1,6 +1,7 @@
 import * as net from "node:net";
 import type { Buffer } from 'node:buffer';
 import { Conexao, enviar, type Mensagem, type MediaSensor, type MediaTalhao, type Leitura, type Lote, receber } from './protocolo.ts';
+import { escuta } from './config.ts';
 
 const portaServico = 3001;
 
@@ -60,7 +61,7 @@ const server: net.Server = net.createServer((socket: net.Socket) => {
     }); 
 });
 
-server.listen(portaServico, () => {
+server.listen(portaServico, escuta, () => {
     console.log(`Servidor de serviço rodando na porta ${portaServico}`);
 });
 
