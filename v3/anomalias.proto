@@ -22,6 +22,8 @@ message Anomalia {
     string tipo = 2;
     string unidade = 3;
     double media = 4;
+    string nivel = 5;
+    string acao = 6;
 }
 
 message Analise {

@@ -12,7 +12,7 @@ app.use(express.static('public'));
 
 app.get('/anomalias', async (req, res) => {
     try {
-        const resultado = await pool.query(`SELECT id, talhao_id AS "talhaoId", sensor_id AS "sensorId", tipo, unidade, media, recebido_em AS "recebidoEm" FROM anomalias ORDER BY id DESC LIMIT 100`);
+        const resultado = await pool.query(`SELECT id, talhao_id AS "talhaoId", sensor_id AS "sensorId", tipo, unidade, media, nivel, acao, recebido_em AS "recebidoEm" FROM anomalias ORDER BY id DESC LIMIT 100`);
         res.json(resultado.rows);
     } catch (err) {
         console.error('Erro ao consultar anomalias:', err);

@@ -8,8 +8,8 @@ const pool = new pg.Pool(banco);
 
 async function insertAnomalia(anomalia: Anomalia & { talhaoId: number }): Promise<void> {
     await pool.query(
-        'INSERT INTO anomalias (talhao_id, sensor_id, tipo, unidade, media) VALUES ($1, $2, $3, $4, $5)',
-        [anomalia.talhaoId, anomalia.sensorId, anomalia.tipo, anomalia.unidade, anomalia.media]
+        'INSERT INTO anomalias (talhao_id, sensor_id, tipo, unidade, media, nivel, acao) VALUES ($1, $2, $3, $4, $5, $6, $7)',
+        [anomalia.talhaoId, anomalia.sensorId, anomalia.tipo, anomalia.unidade, anomalia.media, anomalia.nivel ?? null, anomalia.acao ?? null]
     );
 }
 
@@ -25,7 +25,7 @@ try{
         if (!mensagem.value) return;
         const anomalia: Anomalia & { talhaoId: number } = JSON.parse(mensagem.value.toString());
         await insertAnomalia(anomalia);
-        console.log(`Anomalia gravada (${contexto.topic}): talhão ${anomalia.talhaoId}, sensor ${anomalia.sensorId} (${anomalia.tipo}) = ${anomalia.media} ${anomalia.unidade}`);
+        console.log(`Anomalia gravada (${contexto.topic}): talhão ${anomalia.talhaoId}, sensor ${anomalia.sensorId} (${anomalia.tipo}) = ${anomalia.media} ${anomalia.unidade} [${anomalia.nivel ?? '?'}: ${anomalia.acao ?? '-'}]`);
     })
 } finally{
     await client.disconnect()

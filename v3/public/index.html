@@ -68,6 +68,21 @@
             text-align: right;
             font-variant-numeric: tabular-nums;
         }
+        .nivel {
+            display: inline-block;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .nivel.alta {
+            background: #fde2e1;
+            color: #b42318;
+        }
+        .nivel.baixa {
+            background: #dbeafe;
+            color: #1d4ed8;
+        }
         .vazio {
             text-align: center;
             color: #52606d;
@@ -97,10 +112,12 @@
                 <th>Tipo</th>
                 <th class="numero">Média</th>
                 <th>Unidade</th>
+                <th>Nível</th>
+                <th>Ação do atuador</th>
             </tr>
         </thead>
         <tbody id="linhas">
-            <tr><td colspan="6" class="vazio">Carregando...</td></tr>
+            <tr><td colspan="8" class="vazio">Carregando...</td></tr>
         </tbody>
     </table>
 
@@ -136,7 +153,9 @@
                 porTipo[a.tipo] = (porTipo[a.tipo] || 0) + 1;
             }
             resumo.innerHTML = '';
-            const cartoes = [['Total', anomalias.length], ...Object.entries(porTipo)];
+            const altas = anomalias.filter(a => a.nivel === 'alta').length;
+            const baixas = anomalias.filter(a => a.nivel === 'baixa').length;
+            const cartoes = [['Total', anomalias.length], ['Alta', altas], ['Baixa', baixas], ...Object.entries(porTipo)];
             for (const [nome, quantidade] of cartoes) {
                 const cartao = document.createElement('div');
                 cartao.className = 'cartao';
@@ -153,7 +172,7 @@
 
             linhas.innerHTML = '';
             if (visiveis.length === 0) {
-                linhas.innerHTML = '<tr><td colspan="6" class="vazio">Nenhuma anomalia registrada.</td></tr>';
+                linhas.innerHTML = '<tr><td colspan="8" class="vazio">Nenhuma anomalia registrada.</td></tr>';
                 return;
             }
             for (const a of visiveis) {
@@ -173,6 +192,20 @@
                     tr.appendChild(td);
                 });
 
+                const tdNivel = document.createElement('td');
+                if (a.nivel === 'alta' || a.nivel === 'baixa') {
+                    const selo = document.createElement('span');
+                    selo.className = `nivel ${a.nivel}`;
+                    selo.textContent = a.nivel === 'alta' ? 'Alta' : 'Baixa';
+                    tdNivel.appendChild(selo);
+                } else {
+                    tdNivel.textContent = '-';
+                }
+                tr.appendChild(tdNivel);
+
+                const tdAcao = document.createElement('td');
+                tdAcao.textContent = a.acao || '-';
+                tr.appendChild(tdAcao);
                 linhas.appendChild(tr);
             }
         }
